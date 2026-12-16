@@ -16,7 +16,7 @@ import Library from "./pages/Library";
 import ReadBook from "./pages/ReadBook";
 import AboutUs from "./pages/AboutUs";
 import ContactUs from "./pages/ContactUs";
-import AdminLogin from "./pages/Adminlogin";
+import AdminLogin from "./pages/AdminLogin";
 import RoleSelection from "./pages/RoleSelection";
 import AdminSignup from "./pages/AdminSignup";
 import AdminDashboard from "./pages/AdminDashboard";
