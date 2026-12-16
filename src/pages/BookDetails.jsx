@@ -1,52 +1,88 @@
+
+import { useState, useEffect } from "react";
 import { Link, useParams } from "react-router-dom";
-import books from "../data/books";
+import axios from "axios";
 
 export default function BookDetails() {
   const { id } = useParams();
-  const book = books.find((item) => item.id === Number(id));
+
+  const [book, setBook] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    fetchBook();
+  }, [id]);
+
+  async function fetchBook() {
+    try {
+      const response = await axios.get(
+        `/api/books/${id}`
+      );
+
+      setBook(response.data.book);
+    } catch (error) {
+      console.error("Error fetching book:", error);
+      setBook(null);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function addToWishlist() {
+    try {
+      const response = await axios.post(
+        "/api/wishlist",
+        { book_id: Number(id) },
+        { withCredentials: true }
+      );
+
+      alert(response.data.message || "Added to your wishlist!");
+    } catch (error) {
+      alert(
+        error.response?.data?.message ||
+        "Unable to add book to wishlist."
+      );
+    }
+  }
+
+  async function addToLibrary() {
+    try {
+      const response = await axios.post(
+        "/api/library",
+        { book_id: Number(id) },
+        { withCredentials: true }
+      );
+
+      alert(response.data.message || "Added to My Library!");
+    } catch (error) {
+      alert(
+        error.response?.data?.message ||
+        "Unable to add book to library."
+      );
+    }
+  }
+
+  if (loading) {
+    return <main className="page">Loading book details...</main>;
+  }
 
   if (!book) {
-    return <main className="page"><h2>Book not found.</h2></main>;
-  }
-
-  function addToWishlist() {
-    const saved = JSON.parse(
-      localStorage.getItem("booknest-wishlist") || "[]"
+    return (
+      <main className="page">
+        <h2>Book not found.</h2>
+        <Link to="/explore">Explore Books</Link>
+      </main>
     );
-
-    if (!saved.includes(book.id)) {
-      localStorage.setItem(
-        "booknest-wishlist",
-        JSON.stringify([...saved, book.id])
-      );
-      alert("Added to your wishlist!");
-    } else {
-      alert("This book is already in your wishlist.");
-    }
-  }
-
-  function addToLibrary() {
-    const saved = JSON.parse(
-      localStorage.getItem("booknest-library") || "[]"
-    );
-
-    if (!saved.includes(book.id)) {
-      localStorage.setItem(
-        "booknest-library",
-        JSON.stringify([...saved, book.id])
-      );
-      alert("Added to My Library!");
-    } else {
-      alert("This book is already in your library.");
-    }
   }
 
   return (
     <main className="page detail">
       <img src={book.image} alt={book.title} />
+
       <div>
         <h1>{book.title}</h1>
         <h3>By {book.author}</h3>
+
         <p className="book-rating">
           <span>★</span> {book.rating} / 5
         </p>
@@ -54,6 +90,7 @@ export default function BookDetails() {
         <p className="book-readers">
           👥 {book.readers.toLocaleString()} readers
         </p>
+
         <p>Category: {book.category}</p>
         <p>{book.description}</p>
 
@@ -61,11 +98,18 @@ export default function BookDetails() {
           Add to Wishlist
         </button>
 
-        <button className="btn secondary" onClick={addToLibrary}>
+        <button
+          className="btn secondary"
+          onClick={addToLibrary}
+        >
           Add to Library
         </button>
 
-        <p><Link to={`/read-book/${book.id}`}>Read Book</Link></p>
+        <p>
+          <Link to={`/read-book/${book.id}`}>
+            Read Book
+          </Link>
+        </p>
       </div>
     </main>
   );

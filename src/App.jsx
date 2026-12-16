@@ -16,6 +16,16 @@ import Library from "./pages/Library";
 import ReadBook from "./pages/ReadBook";
 import AboutUs from "./pages/AboutUs";
 import ContactUs from "./pages/ContactUs";
+import AdminLogin from "./pages/Adminlogin";
+import RoleSelection from "./pages/RoleSelection";
+import AdminSignup from "./pages/AdminSignup";
+import AdminDashboard from "./pages/AdminDashboard";
+import ManageUsers from "./pages/ManageUsers";
+import ManageBooks from "./pages/ManageBooks";
+import AdminForgotPassword from "./pages/AdminForgotPassword";
+
+
+
 
 export default function App() {
   return (
@@ -26,20 +36,35 @@ export default function App() {
         {/* Public pages */}
         <Route path="/" element={<Home />} />
         <Route path="/login" element={<Login />} />
+        <Route path="/admin/login" element={<AdminLogin />} />
+        <Route path="/choose-login" element={<RoleSelection />} />
+        <Route path="/choose-signup" element={<RoleSelection />} />
         <Route path="/signup" element={<Signup />} />
+        <Route path="/admin/signup" element={<AdminSignup />} />
         <Route path="/about" element={<AboutUs />} />
         <Route path="/contact" element={<ContactUs />} />
 
-        {/* Login required */}
-        <Route element={<ProtectedRoute />}>
-          <Route path="/explore" element={<ExploreBooks />} />
-          <Route path="/book-details/:id" element={<BookDetails />} />
-          <Route path="/dashboard" element={<Dashboard />} />
-          <Route path="/wishlist" element={<Wishlist />} />
-          <Route path="/library" element={<Library />} />
-          <Route path="/read-book/:id" element={<ReadBook />} />
-        </Route>
+        
+{/* User protected pages */}
+<Route element={<ProtectedRoute />}>
+  <Route path="/explore" element={<ExploreBooks />} />
+  <Route path="/book-details/:id" element={<BookDetails />} />
+  <Route path="/dashboard" element={<Dashboard />} />
+  <Route path="/wishlist" element={<Wishlist />} />
+  <Route path="/library" element={<Library />} />
+  <Route path="/read-book/:id" element={<ReadBook />} />
+</Route>
 
+{/* Admin pages */}
+<Route path="/admin/dashboard" element={<AdminDashboard />} />
+<Route path="/admin/users" element={<ManageUsers />} />
+<Route path="/admin/books" element={<ManageBooks />} />
+<Route
+  path="/admin-forgot-password"
+  element={<AdminForgotPassword />}
+/>
+
+        {/* 404 */}
         <Route
           path="*"
           element={

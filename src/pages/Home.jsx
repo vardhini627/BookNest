@@ -1,7 +1,24 @@
+import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import books from "../data/books";
+import axios from "axios";
 
 export default function Home() {
+  const [books, setBooks] = useState([]);
+  useEffect(() => {
+    fetchPopularBooks();
+  }, []);
+
+  async function fetchPopularBooks() {
+    try {
+      const response = await axios.get(
+        "/api/books"
+      );
+
+      setBooks(response.data.books || []);
+    } catch (error) {
+      console.error("Error fetching books:", error);
+    }
+  }
   return (
     <main className="page">
       <section className="hero">

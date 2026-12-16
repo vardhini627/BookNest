@@ -1,17 +1,53 @@
+
+import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import books from "../data/books";
+import axios from "axios";
 
 export default function Library() {
-  const ids = JSON.parse(
-    localStorage.getItem("booknest-library") || "[]"
-  );
+  const [libraryBooks, setLibraryBooks] = useState([]);
+  const [loading, setLoading] = useState(true);
 
-  const libraryBooks = books.filter((book) => ids.includes(book.id));
+  useEffect(() => {
+    fetchLibrary();
+  }, []);
 
-  function removeBook(id) {
-    const updated = ids.filter((bookId) => bookId !== id);
-    localStorage.setItem("booknest-library", JSON.stringify(updated));
-    window.location.reload();
+  async function fetchLibrary() {
+    try {
+      const response = await axios.get(
+        "/api/library",
+        { withCredentials: true }
+      );
+
+      setLibraryBooks(response.data.books || []);
+    } catch (error) {
+      console.error("Error fetching library:", error);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function removeBook(id) {
+    try {
+      const response = await axios.delete(
+        `/api/library/${id}`,
+        { withCredentials: true }
+      );
+
+      setLibraryBooks((prev) =>
+        prev.filter((book) => book.id !== id)
+      );
+
+      alert(response.data.message || "Book removed from library!");
+    } catch (error) {
+      alert(
+        error.response?.data?.message ||
+        "Unable to remove book"
+      );
+    }
+  }
+
+  if (loading) {
+    return <main className="page">Loading library...</main>;
   }
 
   return (
@@ -20,7 +56,9 @@ export default function Library() {
       <p>Your personal collection of books.</p>
 
       {libraryBooks.length === 0 ? (
-        <p>Your library is empty. <Link to="/explore">Find a book</Link></p>
+        <p>
+          Your library is empty. <Link to="/explore">Find a book</Link>
+        </p>
       ) : (
         <div className="book-grid">
           {libraryBooks.map((book) => (
@@ -28,8 +66,15 @@ export default function Library() {
               <img src={book.image} alt={book.title} />
               <h3>{book.title}</h3>
               <p>{book.author}</p>
-              <Link to={`/read-book/${book.id}`}>Read Book</Link>
-              <button className="btn danger" onClick={() => removeBook(book.id)}>
+
+              <Link to={`/read-book/${book.id}`}>
+                Read Book
+              </Link>
+
+              <button
+                className="btn danger"
+                onClick={() => removeBook(book.id)}
+              >
                 Remove
               </button>
             </article>

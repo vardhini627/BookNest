@@ -1,23 +1,57 @@
 
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { BookOpen } from "lucide-react";
+import axios from "axios";
 
 export default function Navbar() {
   const location = useLocation();
-  const [isLoggedIn, setIsLoggedIn] = useState(
-    localStorage.getItem("booknest-logged-in") === "true"
-  );
+  const navigate = useNavigate();
+
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+
+  const isAdminPage =
+    location.pathname.startsWith("/admin/") ||
+    location.pathname === "/admin-forgot-password";
 
   useEffect(() => {
-    setIsLoggedIn(
-      localStorage.getItem("booknest-logged-in") === "true"
-    );
+    checkLogin();
   }, [location.pathname]);
 
-  function logout() {
-    localStorage.removeItem("booknest-logged-in");
-    setIsLoggedIn(false);
+  async function checkLogin() {
+    try {
+      const url = isAdminPage
+        ? "/api/admin/check-login"
+        : "/api/check-login";
+
+      const response = await axios.get(url, {
+        withCredentials: true
+      });
+
+      setIsLoggedIn(response.data.logged_in);
+    } catch (error) {
+      setIsLoggedIn(false);
+    }
+  }
+
+  async function logout() {
+    try {
+      const url = isAdminPage
+        ? "/api/admin/logout"
+        : "/api/logout";
+
+      await axios.post(
+        url,
+        {},
+        { withCredentials: true }
+      );
+
+      setIsLoggedIn(false);
+
+      navigate(isAdminPage ? "/admin/login" : "/login");
+    } catch (error) {
+      alert("Unable to logout. Please try again.");
+    }
   }
 
   return (
@@ -30,27 +64,43 @@ export default function Navbar() {
       <div className="nav-links">
         <Link to="/">Home</Link>
 
-        {isLoggedIn && (
+        {isAdminPage ? (
           <>
-            <Link to="/explore">Explore Books</Link>
-            <Link to="/wishlist">Wishlist</Link>
-            <Link to="/library">My Library</Link>
-            <Link to="/dashboard">Dashboard</Link>
+            {isLoggedIn && (
+              <>
+                <Link to="/admin/dashboard">Admin Dashboard</Link>
+                <Link to="/admin/users">Manage Users</Link>
+                <Link to="/admin/books">Manage Books</Link>
+              </>
+            )}
+          </>
+        ) : (
+          <>
+            {isLoggedIn && (
+              <>
+                <Link to="/explore">Explore Books</Link>
+                <Link to="/wishlist">Wishlist</Link>
+                <Link to="/library">My Library</Link>
+                <Link to="/dashboard">Dashboard</Link>
+              </>
+            )}
+
+            <Link to="/about">About</Link>
+            <Link to="/contact">Contact</Link>
           </>
         )}
 
-        <Link to="/about">About</Link>
-        <Link to="/contact">Contact</Link>
-
-        {!isLoggedIn ? (
-          <>
-            <Link to="/login">Login</Link>
-            <Link to="/signup">Sign Up</Link>
-          </>
-        ) : (
-          <Link to="/login" onClick={logout}>
+        {isLoggedIn ? (
+          <button className="btn logout" onClick={logout}>
             Logout
-          </Link>
+          </button>
+        ) : (
+          !isAdminPage && (
+            <>
+              <Link to="/choose-login">Login</Link>
+              <Link to="/choose-signup">Sign Up</Link>
+            </>
+          )
         )}
       </div>
     </nav>

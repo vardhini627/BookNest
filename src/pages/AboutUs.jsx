@@ -1,3 +1,4 @@
+
 import { Link } from "react-router-dom";
 import { BookOpen, Heart, Users } from "lucide-react";
 
@@ -33,7 +34,9 @@ export default function AboutUs() {
         </div>
       </div>
 
-      <Link className="btn" to="/explore">Start Exploring</Link>
+      <Link className="btn" to="/explore">
+        Start Exploring
+      </Link>
     </main>
   );
 }

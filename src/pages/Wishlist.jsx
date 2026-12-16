@@ -1,17 +1,55 @@
+
+import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import books from "../data/books";
+import axios from "axios";
 
 export default function Wishlist() {
-  const ids = JSON.parse(
-    localStorage.getItem("booknest-wishlist") || "[]"
-  );
+  const [savedBooks, setSavedBooks] = useState([]);
+  const [loading, setLoading] = useState(true);
 
-  const savedBooks = books.filter((book) => ids.includes(book.id));
+  useEffect(() => {
+    fetchWishlist();
+  }, []);
 
-  function removeBook(id) {
-    const updated = ids.filter((bookId) => bookId !== id);
-    localStorage.setItem("booknest-wishlist", JSON.stringify(updated));
-    window.location.reload();
+  async function fetchWishlist() {
+    try {
+      const response = await axios.get(
+        "/api/wishlist",
+        { withCredentials: true }
+      );
+
+      setSavedBooks(response.data.books || []);
+
+    } catch (error) {
+      console.error("Error fetching wishlist:", error);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function removeBook(id) {
+    try {
+      const response = await axios.delete(
+        `/api/wishlist/${id}`,
+        { withCredentials: true }
+      );
+
+      setSavedBooks((prev) =>
+        prev.filter((book) => book.id !== id)
+      );
+
+      alert(response.data.message || "Book removed from wishlist!");
+
+    } catch (error) {
+      alert(
+        error.response?.data?.message ||
+        "Unable to remove book."
+      );
+    }
+  }
+
+  if (loading) {
+    return <main className="page">Loading wishlist...</main>;
   }
 
   return (
@@ -20,16 +58,27 @@ export default function Wishlist() {
       <p>Books you want to read later.</p>
 
       {savedBooks.length === 0 ? (
-        <p>Your wishlist is empty. <Link to="/explore">Explore books</Link></p>
+        <p>
+          Your wishlist is empty.{" "}
+          <Link to="/explore">Explore books</Link>
+        </p>
       ) : (
         <div className="book-grid">
           {savedBooks.map((book) => (
             <article className="book-card" key={book.id}>
               <img src={book.image} alt={book.title} />
+
               <h3>{book.title}</h3>
               <p>{book.author}</p>
-              <Link to={`/book-details/${book.id}`}>View Details</Link>
-              <button className="btn danger" onClick={() => removeBook(book.id)}>
+
+              <Link to={`/book-details/${book.id}`}>
+                View Details
+              </Link>
+
+              <button
+                className="btn danger"
+                onClick={() => removeBook(book.id)}
+              >
                 Remove
               </button>
             </article>

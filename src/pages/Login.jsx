@@ -1,27 +1,42 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import axios from "axios";
 
 export default function Login() {
   const navigate = useNavigate();
+
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault();
 
-    const user = JSON.parse(
-      localStorage.getItem("booknest-user") || "null"
-    );
+    try {
+      const response = await axios.post(
+        "/api/login",
+        {
+          email: email,
+          password: password
+        },
+        {
+          withCredentials: true
+        }
+      );
 
-    if (
-      user &&
-      user.email === email &&
-      user.password === password
-    ) {
-      localStorage.setItem("booknest-logged-in", "true");
-      navigate("/explore");
-    } else {
-      alert("Account not found or password is incorrect. Please sign up first.");
+      if (response.data.status === "success") {
+        alert("Login successful!");
+        navigate("/explore");
+      } else {
+        alert(response.data.message || "Invalid credentials");
+      }
+
+    } catch (error) {
+      console.log("Login Error:", error);
+
+      alert(
+        error.response?.data?.message ||
+        "Unable to connect to server"
+      );
     }
   }
 
@@ -47,8 +62,13 @@ export default function Login() {
           required
         />
 
-        <button className="btn" type="submit">Login</button>
-        <p>New to BookNest? <Link to="/signup">Create an account</Link></p>
+        <button className="btn" type="submit">
+          Login
+        </button>
+
+        <p>
+          New to BookNest? <Link to="/signup">Create an account</Link>
+        </p>
       </form>
     </main>
   );

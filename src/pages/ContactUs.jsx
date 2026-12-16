@@ -1,4 +1,6 @@
+
 import { useState } from "react";
+import axios from "axios";
 
 export default function ContactUs() {
   const [form, setForm] = useState({
@@ -7,12 +9,38 @@ export default function ContactUs() {
     message: "",
   });
 
-  function handleSubmit(e) {
+  const [loading, setLoading] = useState(false);
+
+  async function handleSubmit(e) {
     e.preventDefault();
 
-    alert("Thank you for contacting BookNest!");
+    try {
+      setLoading(true);
 
-    setForm({ name: "", email: "", message: "" });
+      const response = await axios.post(
+        "/api/contact",
+        form
+      );
+
+      alert(
+        response.data.message ||
+        "Thank you for contacting BookNest!"
+      );
+
+      setForm({
+        name: "",
+        email: "",
+        message: "",
+      });
+
+    } catch (error) {
+      alert(
+        error.response?.data?.message ||
+        "Unable to send message. Please try again."
+      );
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
@@ -23,6 +51,7 @@ export default function ContactUs() {
 
         <label>Name</label>
         <input
+          type="text"
           value={form.name}
           onChange={(e) =>
             setForm({ ...form, name: e.target.value })
@@ -50,7 +79,9 @@ export default function ContactUs() {
           required
         />
 
-        <button className="btn" type="submit">Send Message</button>
+        <button className="btn" type="submit" disabled={loading}>
+          {loading ? "Sending..." : "Send Message"}
+        </button>
       </form>
     </main>
   );

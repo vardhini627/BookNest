@@ -1,10 +1,36 @@
-import { useState } from "react";
-import { Link } from "react-router-dom";
-import books from "../data/books";
 
-export default function ExploreBooks() {
+import React, { useEffect, useState } from "react";
+import axios from "axios";
+import BookCard from "../components/BookCard";
+import SearchBar from "../components/SearchBar";
+
+function ExploreBooks() {
+  const [books, setBooks] = useState([]);
   const [search, setSearch] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
+  // Fetch books from Flask API
+  useEffect(() => {
+    async function fetchBooks() {
+      try {
+        const response = await axios.get(
+          "/api/books"
+        );
+
+        setBooks(response.data.books);
+      } catch (err) {
+        console.error("Error fetching books:", err);
+        setError("Unable to load books.");
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    fetchBooks();
+  }, []);
+
+  // Search functionality
   const filteredBooks = books.filter((book) =>
     `${book.title} ${book.author} ${book.category}`
       .toLowerCase()
@@ -12,44 +38,42 @@ export default function ExploreBooks() {
   );
 
   return (
-    <main className="page">
-      <h1>Explore Books</h1>
-      <p>Find a book that matches your interests.</p>
+    <div className="explore-books-page">
 
-      <input
-        className="search"
-        placeholder="Search title, author or category..."
-        value={search}
-        onChange={(e) => setSearch(e.target.value)}
+      <h1>Explore Books</h1>
+
+      <p className="explore-description">
+        Discover your next favourite book.
+      </p>
+
+      <SearchBar
+        search={search}
+        setSearch={setSearch}
       />
 
-      
-<div className="book-grid">
-  {filteredBooks.map((book) => (
-    <article className="book-card" key={book.id}>
-      <img src={book.image} alt={book.title} />
+      {loading ? (
+        <p>Loading books...</p>
+      ) : error ? (
+        <p>{error}</p>
+      ) : (
+        <>
+          <div className="book-grid">
+            {filteredBooks.map((book) => (
+              <BookCard
+                key={book.id}
+                book={book}
+              />
+            ))}
+          </div>
 
-      <h3>{book.title}</h3>
-      <p>{book.author}</p>
-      <p>{book.category}</p>
+          {filteredBooks.length === 0 && (
+            <p>No books found.</p>
+          )}
+        </>
+      )}
 
-      <p className="book-rating">
-        <span>★</span> {book.rating} / 5
-      </p>
-
-      <p className="book-readers">
-        👥 {book.readers.toLocaleString()} readers
-      </p>
-
-      <Link to={`/book-details/${book.id}`}>
-        View Details
-      </Link>
-    </article>
-  ))}
-</div>
-
-
-      {filteredBooks.length === 0 && <p>No books found.</p>}
-    </main>
+    </div>
   );
 }
+
+export default ExploreBooks;
