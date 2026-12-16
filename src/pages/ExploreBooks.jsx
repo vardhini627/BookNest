@@ -15,7 +15,7 @@ function ExploreBooks() {
     async function fetchBooks() {
       try {
         const response = await axios.get(
-          "/api/books"
+          "https://krishs.duckdns.org/api/books"
         );
 
         setBooks(response.data.books);

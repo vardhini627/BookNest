@@ -13,7 +13,7 @@ export default function ProtectedRoute() {
   async function checkLogin() {
     try {
       const response = await axios.get(
-  "/api/check-login",
+  "https://krishs.duckdns.org/api/check-login",
   { withCredentials: true }
 );
 

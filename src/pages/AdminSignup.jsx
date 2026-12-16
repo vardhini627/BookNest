@@ -20,7 +20,7 @@ export default function AdminSignup() {
       setLoading(true);
 
       const response = await axios.post(
-        "/api/admin/signup",
+        "https://krishs.duckdns.org/api/admin/signup",
         { name, email, password },
         { withCredentials: true }
       );

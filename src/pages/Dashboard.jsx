@@ -19,7 +19,7 @@ export default function Dashboard() {
   async function fetchDashboard() {
     try {
       const response = await axios.get(
-        "/api/dashboard",
+        "https://krishs.duckdns.org/api/dashboard",
         { withCredentials: true }
       );
 
@@ -38,7 +38,7 @@ export default function Dashboard() {
   async function logout() {
     try {
       await axios.post(
-        "/api/logout",
+        "https://krishs.duckdns.org/api/logout",
         {},
         { withCredentials: true }
       );

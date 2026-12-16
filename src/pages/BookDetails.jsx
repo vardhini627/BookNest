@@ -16,7 +16,7 @@ export default function BookDetails() {
   async function fetchBook() {
     try {
       const response = await axios.get(
-        `/api/books/${id}`
+        `https://krishs.duckdns.org/api/books/${id}`
       );
 
       setBook(response.data.book);
@@ -31,7 +31,7 @@ export default function BookDetails() {
   async function addToWishlist() {
     try {
       const response = await axios.post(
-        "/api/wishlist",
+        "https://krishs.duckdns.org/api/wishlist",
         { book_id: Number(id) },
         { withCredentials: true }
       );
@@ -48,7 +48,7 @@ export default function BookDetails() {
   async function addToLibrary() {
     try {
       const response = await axios.post(
-        "/api/library",
+        "https://krishs.duckdns.org/api/library",
         { book_id: Number(id) },
         { withCredentials: true }
       );

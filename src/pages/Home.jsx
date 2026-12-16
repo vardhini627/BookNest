@@ -11,7 +11,7 @@ export default function Home() {
   async function fetchPopularBooks() {
     try {
       const response = await axios.get(
-        "/api/books"
+        "https://krishs.duckdns.org/api/books"
       );
 
       setBooks(response.data.books || []);

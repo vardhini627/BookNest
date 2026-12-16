@@ -18,7 +18,7 @@ export default function ContactUs() {
       setLoading(true);
 
       const response = await axios.post(
-        "/api/contact",
+        "https://krishs.duckdns.org/api/contact",
         form
       );
 

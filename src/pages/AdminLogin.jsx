@@ -19,7 +19,7 @@ export default function AdminLogin() {
       setLoading(true);
 
       const response = await axios.post(
-        "/api/admin/login",
+        "https://krishs.duckdns.org/api/admin/login",
         {
           email: email,
           password: password

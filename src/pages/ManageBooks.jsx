@@ -47,7 +47,7 @@ function ManageBooks() {
 
     try {
       const response = await axios.get(
-        "/api/admin/books",
+        "https://krishs.duckdns.org/api/admin/books",
         { withCredentials: true }
       );
 
@@ -127,7 +127,7 @@ function ManageBooks() {
     try {
       if (isEditing) {
         const response = await axios.put(
-          `/api/admin/books/${editingId}`,
+          `https://krishs.duckdns.org/api/admin/books/${editingId}`,
           payload,
           { withCredentials: true }
         );
@@ -137,7 +137,7 @@ function ManageBooks() {
         );
       } else {
         const response = await axios.post(
-          "/api/admin/books",
+          "https://krishs.duckdns.org/api/admin/books",
           payload,
           { withCredentials: true }
         );
@@ -182,7 +182,7 @@ function ManageBooks() {
 
     try {
       const response = await axios.delete(
-        `/api/admin/books/${bookId}`,
+        `https://krishs.duckdns.org/api/admin/books/${bookId}`,
         { withCredentials: true }
       );
 

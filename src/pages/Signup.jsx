@@ -26,7 +26,7 @@ export default function Signup() {
       setLoading(true);
 
       const response = await axios.post(
-        "/api/signup",
+        "https://krishs.duckdns.org/api/signup",
         {
           name,
           email,

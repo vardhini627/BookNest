@@ -15,7 +15,7 @@ export default function ReadBook() {
   async function fetchBook() {
     try {
       const response = await axios.get(
-        `/api/books/${id}`
+        `https://krishs.duckdns.org/api/books/${id}`
       );
 
       setBook(response.data.book);

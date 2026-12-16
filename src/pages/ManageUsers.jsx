@@ -29,7 +29,7 @@ function ManageUsers() {
 
     try {
       const response = await axios.get(
-        "/api/admin/users",
+        "https://krishs.duckdns.org/api/admin/users",
         { withCredentials: true }
       );
 
@@ -63,7 +63,7 @@ function ManageUsers() {
 
     try {
       const response = await axios.delete(
-        `/api/admin/users/${userId}`,
+        `https://krishs.duckdns.org/api/admin/users/${userId}`,
         { withCredentials: true }
       );
 

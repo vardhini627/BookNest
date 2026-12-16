@@ -29,7 +29,7 @@ function AdminDashboard() {
   async function checkAdminLogin() {
     try {
       const response = await axios.get(
-        "/api/admin/check-login",
+        "https://krishs.duckdns.org/api/admin/check-login",
         { withCredentials: true }
       );
 
@@ -56,7 +56,7 @@ function AdminDashboard() {
 
     try {
       const response = await axios.get(
-        "/api/admin/dashboard-stats",
+        "https://krishs.duckdns.org/api/admin/dashboard-stats",
         { withCredentials: true }
       );
 
@@ -73,7 +73,7 @@ function AdminDashboard() {
   async function handleLogout() {
     try {
       await axios.post(
-        "/api/admin/logout",
+        "https://krishs.duckdns.org/api/admin/logout",
         {},
         { withCredentials: true }
       );

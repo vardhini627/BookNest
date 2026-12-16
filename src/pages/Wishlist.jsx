@@ -14,7 +14,7 @@ export default function Wishlist() {
   async function fetchWishlist() {
     try {
       const response = await axios.get(
-        "/api/wishlist",
+        "https://krishs.duckdns.org/api/wishlist",
         { withCredentials: true }
       );
 
@@ -30,7 +30,7 @@ export default function Wishlist() {
   async function removeBook(id) {
     try {
       const response = await axios.delete(
-        `/api/wishlist/${id}`,
+        `https://krishs.duckdns.org/api/wishlist/${id}`,
         { withCredentials: true }
       );
 

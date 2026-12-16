@@ -14,7 +14,7 @@ export default function Library() {
   async function fetchLibrary() {
     try {
       const response = await axios.get(
-        "/api/library",
+        "https://krishs.duckdns.org/api/library",
         { withCredentials: true }
       );
 
@@ -29,7 +29,7 @@ export default function Library() {
   async function removeBook(id) {
     try {
       const response = await axios.delete(
-        `/api/library/${id}`,
+        `https://krishs.duckdns.org/api/library/${id}`,
         { withCredentials: true }
       );
 

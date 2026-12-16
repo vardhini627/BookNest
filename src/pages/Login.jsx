@@ -13,7 +13,7 @@ export default function Login() {
 
     try {
       const response = await axios.post(
-        "/api/login",
+        "https://krishs.duckdns.org/api/login",
         {
           email: email,
           password: password

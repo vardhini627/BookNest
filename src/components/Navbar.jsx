@@ -21,8 +21,8 @@ export default function Navbar() {
   async function checkLogin() {
     try {
       const url = isAdminPage
-        ? "/api/admin/check-login"
-        : "/api/check-login";
+        ? "https://krishs.duckdns.org/api/admin/check-login"
+        : "https://krishs.duckdns.org/api/check-login";
 
       const response = await axios.get(url, {
         withCredentials: true
@@ -37,8 +37,8 @@ export default function Navbar() {
   async function logout() {
     try {
       const url = isAdminPage
-        ? "/api/admin/logout"
-        : "/api/logout";
+        ? "https://krishs.duckdns.org/api/admin/logout"
+        : "https://krishs.duckdns.org/api/logout";
 
       await axios.post(
         url,
