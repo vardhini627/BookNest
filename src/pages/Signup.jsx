@@ -1,7 +1,7 @@
 
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import axios from "axios";
+import api from "../services/api";
 import { Eye, EyeOff } from "lucide-react";
 
 export default function Signup() {
@@ -25,18 +25,14 @@ export default function Signup() {
     try {
       setLoading(true);
 
-      const response = await axios.post(
-        "https://krishs.duckdns.org/api/signup",
-        {
-          name,
-          email,
-          password,
-          address,
-          phone,
-          gender
-        },
-        { withCredentials: true }
-      );
+      const response = await api.post("/signup", {
+        name,
+        email,
+        password,
+        address,
+        phone,
+        gender
+      });
 
       if (response.data.status === "success") {
         alert("Registration successful!");

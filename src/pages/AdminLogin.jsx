@@ -1,7 +1,7 @@
 
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import axios from "axios";
+import api from "../services/api";
 
 export default function AdminLogin() {
   const navigate = useNavigate();
@@ -18,16 +18,10 @@ export default function AdminLogin() {
     try {
       setLoading(true);
 
-      const response = await axios.post(
-        "https://krishs.duckdns.org/api/admin/login",
-        {
-          email: email,
-          password: password
-        },
-        {
-          withCredentials: true
-        }
-      );
+      const response = await api.post("/admin/login", {
+        email: email,
+        password: password
+      });
 
       if (response.data.status === "success") {
         alert("Admin login successful!");
@@ -77,19 +71,19 @@ export default function AdminLogin() {
         </button>
 
         <p>
-  Don't have an admin account?{" "}
-  <Link to="/admin/signup">Register Admin</Link>
-</p>
+          Don't have an admin account?{" "}
+          <Link to="/admin/signup">Register Admin</Link>
+        </p>
 
-<p>
-  <Link to="/login">Back to User Login</Link>
-</p>
+        <p>
+          <Link to="/login">Back to User Login</Link>
+        </p>
 
-<p>
-  <Link to="/admin-forgot-password">
-    Forgot Password?
-  </Link>
-</p>
+        <p>
+          <Link to="/admin-forgot-password">
+            Forgot Password?
+          </Link>
+        </p>
       </form>
     </main>
   );

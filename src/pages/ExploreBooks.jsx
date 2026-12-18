@@ -1,6 +1,5 @@
-
-import React, { useEffect, useState } from "react";
-import axios from "axios";
+import { useEffect, useState } from "react";
+import api from "../services/api";
 import BookCard from "../components/BookCard";
 import SearchBar from "../components/SearchBar";
 
@@ -10,14 +9,10 @@ function ExploreBooks() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  // Fetch books from Flask API
   useEffect(() => {
     async function fetchBooks() {
       try {
-        const response = await axios.get(
-          "https://krishs.duckdns.org/api/books"
-        );
-
+        const response = await api.get("/books");
         setBooks(response.data.books);
       } catch (err) {
         console.error("Error fetching books:", err);
@@ -30,7 +25,6 @@ function ExploreBooks() {
     fetchBooks();
   }, []);
 
-  // Search functionality
   const filteredBooks = books.filter((book) =>
     `${book.title} ${book.author} ${book.category}`
       .toLowerCase()
@@ -39,7 +33,6 @@ function ExploreBooks() {
 
   return (
     <div className="explore-books-page">
-
       <h1>Explore Books</h1>
 
       <p className="explore-description">
@@ -71,7 +64,6 @@ function ExploreBooks() {
           )}
         </>
       )}
-
     </div>
   );
 }

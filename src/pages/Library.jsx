@@ -1,37 +1,30 @@
 
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import axios from "axios";
+import api from "../services/api";
 
 export default function Library() {
   const [libraryBooks, setLibraryBooks] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    async function fetchLibrary() {
+      try {
+        const response = await api.get("/library");
+        setLibraryBooks(response.data.books || []);
+      } catch (error) {
+        console.error("Error fetching library:", error);
+      } finally {
+        setLoading(false);
+      }
+    }
+
     fetchLibrary();
   }, []);
 
-  async function fetchLibrary() {
-    try {
-      const response = await axios.get(
-        "https://krishs.duckdns.org/api/library",
-        { withCredentials: true }
-      );
-
-      setLibraryBooks(response.data.books || []);
-    } catch (error) {
-      console.error("Error fetching library:", error);
-    } finally {
-      setLoading(false);
-    }
-  }
-
   async function removeBook(id) {
     try {
-      const response = await axios.delete(
-        `https://krishs.duckdns.org/api/library/${id}`,
-        { withCredentials: true }
-      );
+      const response = await api.delete(`/library/${id}`);
 
       setLibraryBooks((prev) =>
         prev.filter((book) => book.id !== id)

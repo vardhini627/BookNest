@@ -1,6 +1,6 @@
 
 import { useState } from "react";
-import axios from "axios";
+import api from "../services/api";
 
 export default function ContactUs() {
   const [form, setForm] = useState({
@@ -17,10 +17,7 @@ export default function ContactUs() {
     try {
       setLoading(true);
 
-      const response = await axios.post(
-        "https://krishs.duckdns.org/api/contact",
-        form
-      );
+      const response = await api.post("/contact", form);
 
       alert(
         response.data.message ||

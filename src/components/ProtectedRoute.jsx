@@ -1,27 +1,24 @@
 
 import { useState, useEffect } from "react";
 import { Navigate, Outlet } from "react-router-dom";
-import axios from "axios";
+import api from "../services/api";
 
 export default function ProtectedRoute() {
   const [isLoggedIn, setIsLoggedIn] = useState(null);
 
   useEffect(() => {
+    async function checkLogin() {
+      try {
+        const response = await api.get("/check-login");
+        setIsLoggedIn(response.data.logged_in);
+      } catch (error) {
+        console.error("Login check failed:", error);
+        setIsLoggedIn(false);
+      }
+    }
+
     checkLogin();
   }, []);
-
-  async function checkLogin() {
-    try {
-      const response = await axios.get(
-  "https://krishs.duckdns.org/api/check-login",
-  { withCredentials: true }
-);
-
-      setIsLoggedIn(response.data.logged_in);
-    } catch (error) {
-      setIsLoggedIn(false);
-    }
-  }
 
   if (isLoggedIn === null) {
     return <main className="page">Checking authentication...</main>;

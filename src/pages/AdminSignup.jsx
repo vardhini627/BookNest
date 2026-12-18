@@ -1,7 +1,6 @@
-
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import axios from "axios";
+import api from "../services/api";
 
 export default function AdminSignup() {
   const navigate = useNavigate();
@@ -19,11 +18,11 @@ export default function AdminSignup() {
     try {
       setLoading(true);
 
-      const response = await axios.post(
-        "https://krishs.duckdns.org/api/admin/signup",
-        { name, email, password },
-        { withCredentials: true }
-      );
+      const response = await api.post("/admin/signup", {
+        name,
+        email,
+        password
+      });
 
       if (response.data.status === "success") {
         alert("Admin registered successfully!");

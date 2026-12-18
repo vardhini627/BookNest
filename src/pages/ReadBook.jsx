@@ -1,6 +1,7 @@
+
 import { useState, useEffect } from "react";
 import { Link, useParams } from "react-router-dom";
-import axios from "axios";
+import api from "../services/api";
 
 export default function ReadBook() {
   const { id } = useParams();
@@ -9,23 +10,22 @@ export default function ReadBook() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    async function fetchBook() {
+      setLoading(true);
+
+      try {
+        const response = await api.get(`/books/${id}`);
+        setBook(response.data.book);
+      } catch (error) {
+        console.error("Error fetching book:", error);
+        setBook(null);
+      } finally {
+        setLoading(false);
+      }
+    }
+
     fetchBook();
   }, [id]);
-
-  async function fetchBook() {
-    try {
-      const response = await axios.get(
-        `https://krishs.duckdns.org/api/books/${id}`
-      );
-
-      setBook(response.data.book);
-    } catch (error) {
-      console.error("Error fetching book:", error);
-      setBook(null);
-    } finally {
-      setLoading(false);
-    }
-  }
 
   if (loading) {
     return <main className="page">Loading book...</main>;
@@ -35,6 +35,7 @@ export default function ReadBook() {
     return (
       <main className="page">
         <h2>Book not found.</h2>
+        <Link to="/library">Back to My Library</Link>
       </main>
     );
   }

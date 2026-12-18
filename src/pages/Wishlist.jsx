@@ -1,45 +1,36 @@
 
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import axios from "axios";
+import api from "../services/api";
 
 export default function Wishlist() {
   const [savedBooks, setSavedBooks] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    async function fetchWishlist() {
+      try {
+        const response = await api.get("/wishlist");
+        setSavedBooks(response.data.books || []);
+      } catch (error) {
+        console.error("Error fetching wishlist:", error);
+      } finally {
+        setLoading(false);
+      }
+    }
+
     fetchWishlist();
   }, []);
 
-  async function fetchWishlist() {
-    try {
-      const response = await axios.get(
-        "https://krishs.duckdns.org/api/wishlist",
-        { withCredentials: true }
-      );
-
-      setSavedBooks(response.data.books || []);
-
-    } catch (error) {
-      console.error("Error fetching wishlist:", error);
-    } finally {
-      setLoading(false);
-    }
-  }
-
   async function removeBook(id) {
     try {
-      const response = await axios.delete(
-        `https://krishs.duckdns.org/api/wishlist/${id}`,
-        { withCredentials: true }
-      );
+      const response = await api.delete(`/wishlist/${id}`);
 
       setSavedBooks((prev) =>
         prev.filter((book) => book.id !== id)
       );
 
       alert(response.data.message || "Book removed from wishlist!");
-
     } catch (error) {
       alert(
         error.response?.data?.message ||

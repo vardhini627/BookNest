@@ -2,7 +2,7 @@
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { BookOpen } from "lucide-react";
-import axios from "axios";
+import api from "../services/api";
 
 export default function Navbar() {
   const location = useLocation();
@@ -15,41 +15,33 @@ export default function Navbar() {
     location.pathname === "/admin-forgot-password";
 
   useEffect(() => {
-    checkLogin();
-  }, [location.pathname]);
+    async function checkLogin() {
+      try {
+        const endpoint = isAdminPage
+          ? "/admin/check-login"
+          : "/check-login";
 
-  async function checkLogin() {
-    try {
-      const url = isAdminPage
-        ? "https://krishs.duckdns.org/api/admin/check-login"
-        : "https://krishs.duckdns.org/api/check-login";
-
-      const response = await axios.get(url, {
-        withCredentials: true
-      });
-
-      setIsLoggedIn(response.data.logged_in);
-    } catch (error) {
-      setIsLoggedIn(false);
+        const response = await api.get(endpoint);
+        setIsLoggedIn(response.data.logged_in);
+      } catch {
+        setIsLoggedIn(false);
+      }
     }
-  }
+
+    checkLogin();
+  }, [location.pathname, isAdminPage]);
 
   async function logout() {
     try {
-      const url = isAdminPage
-        ? "https://krishs.duckdns.org/api/admin/logout"
-        : "https://krishs.duckdns.org/api/logout";
+      const endpoint = isAdminPage
+        ? "/admin/logout"
+        : "/logout";
 
-      await axios.post(
-        url,
-        {},
-        { withCredentials: true }
-      );
+      await api.post(endpoint, {});
 
       setIsLoggedIn(false);
-
       navigate(isAdminPage ? "/admin/login" : "/login");
-    } catch (error) {
+    } catch {
       alert("Unable to logout. Please try again.");
     }
   }

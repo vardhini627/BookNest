@@ -1,6 +1,6 @@
 
 import { useState } from "react";
-import axios from "axios";
+import api from "../services/api";
 import { useNavigate } from "react-router-dom";
 
 function AdminForgotPassword() {
@@ -14,25 +14,17 @@ function AdminForgotPassword() {
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
 
-  const API = "/api";
-
   const sendOTP = async (e) => {
     e.preventDefault();
     setLoading(true);
     setMessage("");
 
     try {
-      const res = await axios.post(
-        `${API}/admin/forgot-password`,
-        { email }
-      );
-
+      const res = await api.post("/admin/forgot-password", { email });
       setMessage(res.data.message);
       setStep(2);
     } catch (error) {
-      setMessage(
-        error.response?.data?.message || "Failed to send OTP"
-      );
+      setMessage(error.response?.data?.message || "Failed to send OTP");
     } finally {
       setLoading(false);
     }
@@ -44,17 +36,11 @@ function AdminForgotPassword() {
     setMessage("");
 
     try {
-      const res = await axios.post(
-        `${API}/admin/verify-otp`,
-        { email, otp }
-      );
-
+      const res = await api.post("/admin/verify-otp", { email, otp });
       setMessage(res.data.message);
       setStep(3);
     } catch (error) {
-      setMessage(
-        error.response?.data?.message || "OTP verification failed"
-      );
+      setMessage(error.response?.data?.message || "OTP verification failed");
     } finally {
       setLoading(false);
     }
@@ -66,21 +52,18 @@ function AdminForgotPassword() {
     setMessage("");
 
     try {
-      const res = await axios.post(
-        `${API}/admin/reset-password`,
-        { email, new_password: newPassword }
-      );
+      const res = await api.post("/admin/reset-password", {
+        email,
+        new_password: newPassword
+      });
 
       setMessage(res.data.message);
 
       setTimeout(() => {
         navigate("/admin/login");
       }, 1500);
-
     } catch (error) {
-      setMessage(
-        error.response?.data?.message || "Password reset failed"
-      );
+      setMessage(error.response?.data?.message || "Password reset failed");
     } finally {
       setLoading(false);
     }
@@ -95,7 +78,6 @@ function AdminForgotPassword() {
       {step === 1 && (
         <form onSubmit={sendOTP}>
           <h3>Enter Admin Email</h3>
-
           <input
             type="email"
             placeholder="Enter admin email"
@@ -103,7 +85,6 @@ function AdminForgotPassword() {
             onChange={(e) => setEmail(e.target.value)}
             required
           />
-
           <button type="submit" disabled={loading}>
             {loading ? "Sending..." : "Send OTP"}
           </button>
@@ -113,7 +94,6 @@ function AdminForgotPassword() {
       {step === 2 && (
         <form onSubmit={verifyOTP}>
           <h3>Verify OTP</h3>
-
           <input
             type="text"
             placeholder="Enter 6-digit OTP"
@@ -122,7 +102,6 @@ function AdminForgotPassword() {
             maxLength={6}
             required
           />
-
           <button type="submit" disabled={loading}>
             {loading ? "Verifying..." : "Verify OTP"}
           </button>
@@ -132,7 +111,6 @@ function AdminForgotPassword() {
       {step === 3 && (
         <form onSubmit={resetPassword}>
           <h3>Enter New Password</h3>
-
           <input
             type="password"
             placeholder="Enter new password"
@@ -141,7 +119,6 @@ function AdminForgotPassword() {
             minLength={8}
             required
           />
-
           <button type="submit" disabled={loading}>
             {loading ? "Updating..." : "Reset Password"}
           </button>

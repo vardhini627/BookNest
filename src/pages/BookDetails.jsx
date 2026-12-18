@@ -1,7 +1,7 @@
 
 import { useState, useEffect } from "react";
 import { Link, useParams } from "react-router-dom";
-import axios from "axios";
+import api from "../services/api";
 
 export default function BookDetails() {
   const { id } = useParams();
@@ -10,31 +10,28 @@ export default function BookDetails() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    async function fetchBook() {
+      setLoading(true);
+
+      try {
+        const response = await api.get(`/books/${id}`);
+        setBook(response.data.book);
+      } catch (error) {
+        console.error("Error fetching book:", error);
+        setBook(null);
+      } finally {
+        setLoading(false);
+      }
+    }
+
     fetchBook();
   }, [id]);
 
-  async function fetchBook() {
-    try {
-      const response = await axios.get(
-        `https://krishs.duckdns.org/api/books/${id}`
-      );
-
-      setBook(response.data.book);
-    } catch (error) {
-      console.error("Error fetching book:", error);
-      setBook(null);
-    } finally {
-      setLoading(false);
-    }
-  }
-
   async function addToWishlist() {
     try {
-      const response = await axios.post(
-        "https://krishs.duckdns.org/api/wishlist",
-        { book_id: Number(id) },
-        { withCredentials: true }
-      );
+      const response = await api.post("/wishlist", {
+        book_id: Number(id)
+      });
 
       alert(response.data.message || "Added to your wishlist!");
     } catch (error) {
@@ -47,11 +44,9 @@ export default function BookDetails() {
 
   async function addToLibrary() {
     try {
-      const response = await axios.post(
-        "https://krishs.duckdns.org/api/library",
-        { book_id: Number(id) },
-        { withCredentials: true }
-      );
+      const response = await api.post("/library", {
+        book_id: Number(id)
+      });
 
       alert(response.data.message || "Added to My Library!");
     } catch (error) {
@@ -98,10 +93,7 @@ export default function BookDetails() {
           Add to Wishlist
         </button>
 
-        <button
-          className="btn secondary"
-          onClick={addToLibrary}
-        >
+        <button className="btn secondary" onClick={addToLibrary}>
           Add to Library
         </button>
 

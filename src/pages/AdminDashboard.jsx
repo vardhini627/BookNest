@@ -1,7 +1,7 @@
 
-import React, { useEffect, useState } from "react";
-import axios from "axios";
+import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import api from "../services/api";
 
 import {
   BookOpen,
@@ -22,64 +22,68 @@ function AdminDashboard() {
   const [totalUsers, setTotalUsers] = useState(0);
   const [totalBooks, setTotalBooks] = useState(0);
 
-  useEffect(() => {
-    checkAdminLogin();
-  }, []);
-
-  async function checkAdminLogin() {
-    try {
-      const response = await axios.get(
-        "https://krishs.duckdns.org/api/admin/check-login",
-        { withCredentials: true }
-      );
-
-      if (response.data.logged_in) {
-        setAdmin({
-          id: response.data.admin_id,
-          name: response.data.admin_name
-        });
-
-        await fetchDashboardStats();
-      } else {
-        navigate("/admin/login");
-      }
-    } catch (error) {
-      console.log("Admin login check error:", error);
-      navigate("/admin/login");
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  async function fetchDashboardStats() {
+  // FETCH DASHBOARD STATISTICS
+  const fetchDashboardStats = useCallback(async () => {
     setStatsLoading(true);
 
     try {
-      const response = await axios.get(
-        "https://krishs.duckdns.org/api/admin/dashboard-stats",
-        { withCredentials: true }
-      );
+      const response = await api.get("/admin/dashboard-stats");
 
       setTotalUsers(response.data.total_users);
       setTotalBooks(response.data.total_books);
-
     } catch (error) {
       console.log("Dashboard stats error:", error);
     } finally {
       setStatsLoading(false);
     }
-  }
+  }, []);
 
+  // CHECK ADMIN LOGIN
+  useEffect(() => {
+    let isMounted = true;
+
+    async function verifyAdmin() {
+      try {
+        const response = await api.get("/admin/check-login");
+
+        if (!isMounted) return;
+
+        if (response.data.logged_in) {
+          setAdmin({
+            id: response.data.admin_id,
+            name: response.data.admin_name
+          });
+
+          await fetchDashboardStats();
+        } else {
+          navigate("/admin/login");
+        }
+      } catch (error) {
+        console.log("Admin login check error:", error);
+
+        if (isMounted) {
+          navigate("/admin/login");
+        }
+      } finally {
+        if (isMounted) {
+          setLoading(false);
+        }
+      }
+    }
+
+    verifyAdmin();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [navigate, fetchDashboardStats]);
+
+  // ADMIN LOGOUT
   async function handleLogout() {
     try {
-      await axios.post(
-        "https://krishs.duckdns.org/api/admin/logout",
-        {},
-        { withCredentials: true }
-      );
-
+      await api.post("/admin/logout", {});
       navigate("/admin/login");
-    } catch (error) {
+    } catch {
       alert("Unable to logout. Please try again.");
     }
   }
@@ -94,8 +98,6 @@ function AdminDashboard() {
 
   return (
     <div className="admin-dashboard">
-
-      {/* HEADER */}
       <div className="admin-header">
         <div className="admin-brand">
           <BookOpen size={30} />
@@ -105,24 +107,16 @@ function AdminDashboard() {
           </div>
         </div>
 
-        <button
-          onClick={handleLogout}
-          className="admin-logout-btn"
-        >
+        <button onClick={handleLogout} className="admin-logout-btn">
           <LogOut size={18} />
           Logout
         </button>
       </div>
 
-      {/* WELCOME SECTION */}
       <div className="admin-welcome">
         <div>
-          <span className="admin-subtitle">
-            ADMINISTRATION
-          </span>
-
+          <span className="admin-subtitle">ADMINISTRATION</span>
           <h2>Welcome back, {admin.name}!</h2>
-
           <p>
             Manage your BookNest Digital Library from one place.
           </p>
@@ -133,7 +127,6 @@ function AdminDashboard() {
         </div>
       </div>
 
-      {/* STATISTICS */}
       <div className="admin-section-heading">
         <div>
           <h2>Dashboard Overview</h2>
@@ -154,8 +147,6 @@ function AdminDashboard() {
       </div>
 
       <div className="admin-cards">
-
-        {/* USERS STATISTICS */}
         <div
           className="admin-stat-card users-stat"
           onClick={() => navigate("/admin/users")}
@@ -175,7 +166,6 @@ function AdminDashboard() {
           </span>
         </div>
 
-        {/* BOOKS STATISTICS */}
         <div
           className="admin-stat-card books-stat"
           onClick={() => navigate("/admin/books")}
@@ -194,10 +184,8 @@ function AdminDashboard() {
             Manage Books →
           </span>
         </div>
-
       </div>
 
-      {/* QUICK ACTIONS */}
       <div className="admin-section-heading quick-heading">
         <div>
           <h2>Quick Actions</h2>
@@ -206,7 +194,6 @@ function AdminDashboard() {
       </div>
 
       <div className="admin-quick-actions">
-
         <div
           className="admin-action-card"
           onClick={() => navigate("/admin/users")}
@@ -228,14 +215,11 @@ function AdminDashboard() {
             <p>Add, edit and delete books.</p>
           </div>
         </div>
-
       </div>
 
-      {/* FOOTER */}
       <div className="admin-footer">
         <p>© 2026 BookNest Digital Library. Admin Panel.</p>
       </div>
-
     </div>
   );
 }

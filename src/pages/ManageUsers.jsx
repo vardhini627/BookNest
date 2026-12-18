@@ -1,6 +1,5 @@
 
-import React, { useEffect, useState } from "react";
-import axios from "axios";
+import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   ArrowLeft,
@@ -8,6 +7,7 @@ import {
   Trash2,
   RefreshCw
 } from "lucide-react";
+import api from "../services/api";
 
 function ManageUsers() {
   const navigate = useNavigate();
@@ -18,23 +18,14 @@ function ManageUsers() {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
 
-  useEffect(() => {
-    fetchUsers();
-  }, []);
-
   // FETCH USERS
-  async function fetchUsers() {
+  const fetchUsers = useCallback(async () => {
     setLoading(true);
     setError("");
 
     try {
-      const response = await axios.get(
-        "https://krishs.duckdns.org/api/admin/users",
-        { withCredentials: true }
-      );
-
+      const response = await api.get("/admin/users");
       setUsers(response.data);
-
     } catch (err) {
       console.log("Fetch users error:", err);
 
@@ -43,11 +34,46 @@ function ManageUsers() {
       } else {
         setError("Unable to fetch users");
       }
-
     } finally {
       setLoading(false);
     }
-  }
+  }, [navigate]);
+
+  // INITIAL LOAD
+  useEffect(() => {
+    let isMounted = true;
+
+    async function loadUsers() {
+      try {
+        const response = await api.get("/admin/users");
+
+        if (isMounted) {
+          setUsers(response.data);
+          setError("");
+        }
+      } catch (err) {
+        console.log("Fetch users error:", err);
+
+        if (isMounted) {
+          if (err.response?.status === 401) {
+            navigate("/admin/login");
+          } else {
+            setError("Unable to fetch users");
+          }
+        }
+      } finally {
+        if (isMounted) {
+          setLoading(false);
+        }
+      }
+    }
+
+    loadUsers();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [navigate]);
 
   // DELETE USER
   async function deleteUser(userId, userName) {
@@ -62,10 +88,7 @@ function ManageUsers() {
     setDeletingId(userId);
 
     try {
-      const response = await axios.delete(
-        `https://krishs.duckdns.org/api/admin/users/${userId}`,
-        { withCredentials: true }
-      );
+      const response = await api.delete(`/admin/users/${userId}`);
 
       setUsers((previousUsers) =>
         previousUsers.filter((user) => user.id !== userId)
@@ -74,14 +97,12 @@ function ManageUsers() {
       setMessage(
         response.data.message || "User deleted successfully!"
       );
-
     } catch (err) {
       console.log("Delete user error:", err);
 
       setError(
         err.response?.data?.message || "Unable to delete user"
       );
-
     } finally {
       setDeletingId(null);
     }
@@ -102,7 +123,6 @@ function ManageUsers() {
 
   return (
     <div className="admin-dashboard">
-
       <button
         className="btn"
         onClick={() => navigate("/admin/dashboard")}
@@ -112,7 +132,6 @@ function ManageUsers() {
       </button>
 
       <div className="admin-welcome">
-
         <h2>
           <Users size={25} />
           User Management
@@ -124,7 +143,6 @@ function ManageUsers() {
           <RefreshCw size={16} />
           Refresh
         </button>
-
       </div>
 
       {message && (
@@ -135,17 +153,13 @@ function ManageUsers() {
         <p className="admin-error-message">{error}</p>
       )}
 
-      {/* USER LIST */}
       {loading ? (
         <h3>Loading users...</h3>
       ) : users.length === 0 ? (
         <p>No registered users found.</p>
       ) : (
-
         <div className="admin-table-container">
-
           <table className="users-table">
-
             <thead>
               <tr>
                 <th>ID</th>
@@ -162,7 +176,6 @@ function ManageUsers() {
             <tbody>
               {users.map((user) => (
                 <tr key={user.id}>
-
                   <td>{user.id}</td>
                   <td>{user.name}</td>
                   <td>{user.email}</td>
@@ -186,16 +199,12 @@ function ManageUsers() {
                         : "Delete"}
                     </button>
                   </td>
-
                 </tr>
               ))}
             </tbody>
-
           </table>
-
         </div>
       )}
-
     </div>
   );
 }

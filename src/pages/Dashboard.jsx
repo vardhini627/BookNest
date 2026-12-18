@@ -1,7 +1,7 @@
 
 import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import axios from "axios";
+import api from "../services/api";
 
 export default function Dashboard() {
   const navigate = useNavigate();
@@ -13,39 +13,29 @@ export default function Dashboard() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    async function fetchDashboard() {
+      try {
+        const response = await api.get("/dashboard");
+
+        setUser(response.data.user);
+        setWishlistCount(response.data.wishlist_count);
+        setLibraryCount(response.data.library_count);
+        setRecentBooks(response.data.recent_books || []);
+      } catch {
+        console.error("Unable to load dashboard.");
+      } finally {
+        setLoading(false);
+      }
+    }
+
     fetchDashboard();
   }, []);
 
-  async function fetchDashboard() {
-    try {
-      const response = await axios.get(
-        "https://krishs.duckdns.org/api/dashboard",
-        { withCredentials: true }
-      );
-
-      setUser(response.data.user);
-      setWishlistCount(response.data.wishlist_count);
-      setLibraryCount(response.data.library_count);
-      setRecentBooks(response.data.recent_books || []);
-
-    } catch (error) {
-      console.error("Dashboard error:", error);
-    } finally {
-      setLoading(false);
-    }
-  }
-
   async function logout() {
     try {
-      await axios.post(
-        "https://krishs.duckdns.org/api/logout",
-        {},
-        { withCredentials: true }
-      );
-
+      await api.post("/logout", {});
       navigate("/login");
-
-    } catch (error) {
+    } catch {
       alert("Unable to logout");
     }
   }
@@ -87,7 +77,6 @@ export default function Dashboard() {
         </Link>
       </div>
 
-      {/* Recently Added Books */}
       <section className="recent-books">
         <h2>Recently Added Books</h2>
 

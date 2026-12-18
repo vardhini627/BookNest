@@ -1,6 +1,7 @@
+
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import axios from "axios";
+import api from "../services/api";
 
 export default function Login() {
   const navigate = useNavigate();
@@ -12,16 +13,10 @@ export default function Login() {
     e.preventDefault();
 
     try {
-      const response = await axios.post(
-        "https://krishs.duckdns.org/api/login",
-        {
-          email: email,
-          password: password
-        },
-        {
-          withCredentials: true
-        }
-      );
+      const response = await api.post("/login", {
+        email: email,
+        password: password
+      });
 
       if (response.data.status === "success") {
         alert("Login successful!");

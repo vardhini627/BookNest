@@ -1,6 +1,5 @@
 
-import React, { useEffect, useState } from "react";
-import axios from "axios";
+import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   ArrowLeft,
@@ -11,6 +10,7 @@ import {
   Trash2,
   Edit
 } from "lucide-react";
+import api from "../services/api";
 
 function ManageBooks() {
   const navigate = useNavigate();
@@ -37,20 +37,12 @@ function ManageBooks() {
 
   const [formData, setFormData] = useState(initialForm);
 
-  useEffect(() => {
-    fetchBooks();
-  }, []);
-
   // FETCH BOOKS
-  async function fetchBooks() {
+  const fetchBooks = useCallback(async () => {
     setLoading(true);
 
     try {
-      const response = await axios.get(
-        "https://krishs.duckdns.org/api/admin/books",
-        { withCredentials: true }
-      );
-
+      const response = await api.get("/admin/books");
       setBooks(response.data);
       setError("");
     } catch (err) {
@@ -64,9 +56,44 @@ function ManageBooks() {
     } finally {
       setLoading(false);
     }
-  }
+  }, [navigate]);
 
-  // HANDLE INPUT
+  useEffect(() => {
+    let isMounted = true;
+
+    async function loadBooks() {
+      try {
+        const response = await api.get("/admin/books");
+
+        if (isMounted) {
+          setBooks(response.data);
+          setError("");
+        }
+      } catch (err) {
+        console.log("Fetch books error:", err);
+
+        if (isMounted) {
+          if (err.response?.status === 401) {
+            navigate("/admin/login");
+          } else {
+            setError("Unable to fetch books");
+          }
+        }
+      } finally {
+        if (isMounted) {
+          setLoading(false);
+        }
+      }
+    }
+
+    loadBooks();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [navigate]);
+
+  // FORM CHANGE
   function handleChange(e) {
     const { name, value } = e.target;
 
@@ -86,7 +113,7 @@ function ManageBooks() {
     setError("");
   }
 
-  // OPEN EDIT FORM
+  // EDIT BOOK
   function handleEditBook(book) {
     setFormData({
       title: book.title || "",
@@ -126,20 +153,18 @@ function ManageBooks() {
 
     try {
       if (isEditing) {
-        const response = await axios.put(
-          `https://krishs.duckdns.org/api/admin/books/${editingId}`,
-          payload,
-          { withCredentials: true }
+        const response = await api.put(
+          `/admin/books/${editingId}`,
+          payload
         );
 
         setMessage(
           response.data.message || "Book updated successfully!"
         );
       } else {
-        const response = await axios.post(
-          "https://krishs.duckdns.org/api/admin/books",
-          payload,
-          { withCredentials: true }
+        const response = await api.post(
+          "/admin/books",
+          payload
         );
 
         setMessage(
@@ -153,7 +178,6 @@ function ManageBooks() {
       setEditingId(null);
 
       await fetchBooks();
-
     } catch (err) {
       console.log("Save book error:", err);
 
@@ -181,9 +205,8 @@ function ManageBooks() {
     setDeletingId(bookId);
 
     try {
-      const response = await axios.delete(
-        `https://krishs.duckdns.org/api/admin/books/${bookId}`,
-        { withCredentials: true }
+      const response = await api.delete(
+        `/admin/books/${bookId}`
       );
 
       setMessage(
@@ -191,7 +214,6 @@ function ManageBooks() {
       );
 
       await fetchBooks();
-
     } catch (err) {
       console.log("Delete book error:", err);
 
@@ -214,7 +236,6 @@ function ManageBooks() {
 
   return (
     <div className="admin-dashboard">
-
       <button
         className="btn"
         onClick={() => navigate("/admin/dashboard")}
@@ -253,10 +274,8 @@ function ManageBooks() {
         <p className="admin-error-message">{error}</p>
       )}
 
-      {/* ADD / EDIT BOOK FORM */}
       {showForm && (
         <form className="admin-card" onSubmit={handleSubmit}>
-
           <h3>{isEditing ? "Edit Book" : "Add New Book"}</h3>
 
           <input
@@ -336,20 +355,16 @@ function ManageBooks() {
           >
             Cancel
           </button>
-
         </form>
       )}
 
-      {/* BOOK LIST */}
       {loading ? (
         <h3>Loading books...</h3>
       ) : books.length === 0 ? (
         <p>No books found.</p>
       ) : (
-
         <div className="admin-table-container">
           <table className="users-table books-table">
-
             <thead>
               <tr>
                 <th>ID</th>
@@ -374,7 +389,6 @@ function ManageBooks() {
 
                   <td>
                     <div className="book-action-buttons">
-
                       <button
                         className="btn book-edit-btn"
                         onClick={() => handleEditBook(book)}
@@ -395,17 +409,14 @@ function ManageBooks() {
                           ? "Deleting..."
                           : "Delete"}
                       </button>
-
                     </div>
                   </td>
                 </tr>
               ))}
             </tbody>
-
           </table>
         </div>
       )}
-
     </div>
   );
 }

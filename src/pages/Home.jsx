@@ -1,24 +1,24 @@
+
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import axios from "axios";
+import api from "../services/api";
 
 export default function Home() {
   const [books, setBooks] = useState([]);
+
   useEffect(() => {
+    async function fetchPopularBooks() {
+      try {
+        const response = await api.get("/books");
+        setBooks(response.data.books || []);
+      } catch (error) {
+        console.error("Error fetching books:", error);
+      }
+    }
+
     fetchPopularBooks();
   }, []);
 
-  async function fetchPopularBooks() {
-    try {
-      const response = await axios.get(
-        "https://krishs.duckdns.org/api/books"
-      );
-
-      setBooks(response.data.books || []);
-    } catch (error) {
-      console.error("Error fetching books:", error);
-    }
-  }
   return (
     <main className="page">
       <section className="hero">
@@ -43,6 +43,7 @@ export default function Home() {
             <img src={book.image} alt={book.title} />
             <h3>{book.title}</h3>
             <p>{book.author}</p>
+
             <p className="book-rating">
               <span>★</span> {book.rating} / 5
             </p>
@@ -50,6 +51,7 @@ export default function Home() {
             <p className="book-readers">
               👥 {book.readers.toLocaleString()} readers
             </p>
+
             <Link to={`/book-details/${book.id}`}>
               View Details
             </Link>
